@@ -1,0 +1,414 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tushar Portfolio</title>
+
+    <!-- ✅ AOS (scroll animations) -->
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        background-color: #000;
+        color: white;
+        font-family: Arial, sans-serif;
+        cursor: none; /* hides default cursor for custom one */
+      }
+
+      /* ── Custom cursor ── */
+      .cursor {
+        width: 12px; height: 12px;
+        background: #6366f1;
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transition: transform 0.1s ease;
+      }
+      .cursor-follower {
+        width: 36px; height: 36px;
+        border: 1px solid rgba(99,102,241,0.5);
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9998;
+        transition: all 0.15s ease;
+      }
+
+      /* ── Three.js background canvas ── */
+      #bg-canvas {
+        position: fixed;
+        top: 0; left: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      section, .container {
+        position: relative;
+        z-index: 1;
+      }
+
+      .container {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      section {
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      /* ── HERO ── */
+      .hero-content {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 50px;
+      }
+
+      .text { text-align: left; }
+
+      h1 { font-size: 3rem; }
+
+      /* typing cursor blink */
+      .typed::after {
+        content: '|';
+        animation: blink 0.7s step-end infinite;
+      }
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0; }
+      }
+
+      .image img {
+        width: 250px; height: 250px;
+        object-fit: cover;
+        border-radius: 50%;
+        box-shadow: 0 0 30px rgba(99,102,241,0.4); /* glow */
+      }
+
+      /* ── ABOUT ── */
+      #about { flex-direction: column; }
+
+      .about-container {
+        max-width: 800px;
+        text-align: center;
+      }
+
+      #about h2 { font-size: 2.5rem; margin-bottom: 20px; }
+
+      #about p {
+        font-size: 1.2rem;
+        color: #ccc;
+        line-height: 1.6;
+      }
+
+      /* ── PROJECTS ── */
+      #projects {
+        flex-direction: column;
+        padding: 40px 20px;
+      }
+
+      .projects-container {
+        width: 100%;
+        max-width: 1000px;
+        text-align: center;
+      }
+
+      .projects-container h2 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+      }
+
+      .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+
+      .project-card {
+        background: #111;
+        padding: 20px;
+        border-radius: 10px;
+        transition: background 0.3s;
+        transform-style: preserve-3d;  /* ✅ enables 3D tilt */
+      }
+
+      .project-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      /* ── SKILLS ── */
+      #skills {
+        flex-direction: column;
+      }
+
+      .skills-container {
+        max-width: 700px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .skills-container h2 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+      }
+
+      .skill-item {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .skill-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 1rem;
+      }
+
+      .skill-bar-bg {
+        background: #222;
+        border-radius: 20px;
+        height: 10px;
+        overflow: hidden;
+      }
+
+      .skill-bar {
+        height: 10px;
+        border-radius: 20px;
+        background: linear-gradient(90deg, #6366f1, #a855f7);
+        width: 0%;                     /* ✅ starts at 0, JS animates */
+        transition: width 1.2s ease;
+      }
+
+      @media (max-width: 768px) {
+        .projects-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- ✅ Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-follower" id="cursor-follower"></div>
+
+    <!-- ✅ Three.js particle background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- HERO -->
+    <section id="hero">
+      <div class="hero-content">
+        <div class="text">
+          <h1 id="hero-title">Hello, I'm Tushar</h1>
+          <!-- ✅ typing text goes here -->
+          <p class="role typed" id="typed-role"></p>
+        </div>
+        <div class="image">
+          <img src="{% static 'core/images/profile.jpg' %}" alt="Tushar" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <!-- ✅ data-aos adds scroll animation -->
+      <div class="about-container" data-aos="fade-up" data-aos-duration="900">
+        <h2>About Me</h2>
+        <p>
+          I'm Tushar, a Computer Science student passionate about web
+          development and machine learning. I enjoy building modern, responsive
+          websites and exploring new technologies.
+        </p>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="projects-container">
+        <h2 data-aos="fade-up">My Projects</h2>
+
+        <div class="projects-grid">
+          <!-- ✅ each card gets aos + stagger delay -->
+          <div class="project-card" data-aos="fade-up" data-aos-delay="0">
+            <img src="{% static 'core/images/profile.jpg' %}" alt="Project" />
+            <h3>Portfolio Website</h3>
+            <p>A personal portfolio built using HTML, CSS, and Django.</p>
+          </div>
+
+          <div class="project-card" data-aos="fade-up" data-aos-delay="150">
+            <img src="{% static 'core/images/profile.jpg' %}" alt="Project" />
+            <h3>Blog App</h3>
+            <p>A full-stack blog application using Django backend.</p>
+          </div>
+
+          <div class="project-card" data-aos="fade-up" data-aos-delay="300">
+            <img src="{% static 'core/images/profile.jpg' %}" alt="Project" />
+            <h3>ML Project</h3>
+            <p>A machine learning model for prediction tasks.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✅ SKILLS section (properly filled in) -->
+    <section id="skills">
+      <div class="skills-container" data-aos="fade-up">
+        <h2>Skills</h2>
+
+        <div class="skill-item">
+          <div class="skill-label"><span>HTML & CSS</span><span>90%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="90"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-label"><span>JavaScript</span><span>75%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="75"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-label"><span>Django</span><span>70%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="70"></div></div>
+        </div>
+
+        <div class="skill-item">
+          <div class="skill-label"><span>Machine Learning</span><span>60%</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar" data-width="60"></div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ── SCRIPTS ── -->
+
+    <!-- AOS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+      // ── 1. Init AOS ──
+      AOS.init({ once: true });
+
+      // ── 2. GSAP hero animation on page load ──
+      gsap.from("#hero-title", { opacity: 0, y: -50, duration: 1, ease: "power3.out" });
+      gsap.from(".image img",  { opacity: 0, scale: 0.8, duration: 1, delay: 0.3, ease: "back.out(1.7)" });
+
+      // ── 3. Typing effect ──
+      const roles = ["Frontend Developer", "Django Developer", "ML Enthusiast"];
+      let i = 0, j = 0, isDeleting = false;
+
+      function type() {
+        const current = roles[i];
+        document.getElementById("typed-role").textContent = isDeleting
+          ? current.substring(0, j--)
+          : current.substring(0, j++);
+
+        if (!isDeleting && j === current.length + 1) {
+          isDeleting = true;
+          setTimeout(type, 1500);
+          return;
+        }
+        if (isDeleting && j === 0) {
+          isDeleting = false;
+          i = (i + 1) % roles.length;
+        }
+        setTimeout(type, isDeleting ? 60 : 110);
+      }
+      type();
+
+      // ── 4. 3D card tilt on hover ──
+      document.querySelectorAll('.project-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width  - 0.5;
+          const y = (e.clientY - rect.top)  / rect.height - 0.5;
+          card.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) scale(1.04)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'rotateY(0) rotateX(0) scale(1)';
+        });
+      });
+
+      // ── 5. Skill bars animate when scrolled into view ──
+      const skillObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.querySelectorAll('.skill-bar').forEach(bar => {
+              bar.style.width = bar.dataset.width + '%';
+            });
+          }
+        });
+      }, { threshold: 0.3 });
+
+      document.querySelectorAll('.skills-container').forEach(el => skillObserver.observe(el));
+
+      // ── 6. Custom cursor ──
+      const cursor = document.getElementById('cursor');
+      const follower = document.getElementById('cursor-follower');
+
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left   = e.clientX - 6  + 'px';
+        cursor.style.top    = e.clientY - 6  + 'px';
+        follower.style.left = e.clientX - 18 + 'px';
+        follower.style.top  = e.clientY - 18 + 'px';
+      });
+
+      // ── 7. Three.js floating particles background ──
+      const scene    = new THREE.Scene();
+      const camera   = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('bg-canvas'),
+        alpha: true
+      });
+      renderer.setSize(innerWidth, innerHeight);
+
+      const geometry = new THREE.SphereGeometry(0.08, 6, 6);
+      const material = new THREE.MeshStandardMaterial({ color: 0x6366f1 });
+
+      for (let k = 0; k < 180; k++) {
+        const sphere = new THREE.Mesh(geometry, material);
+        sphere.position.set(
+          (Math.random() - 0.5) * 40,
+          (Math.random() - 0.5) * 40,
+          (Math.random() - 0.5) * 40
+        );
+        scene.add(sphere);
+      }
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      camera.position.z = 12;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        scene.rotation.y += 0.0008;
+        scene.rotation.x += 0.0003;
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+      });
+    </script>
+
+  </body>
+</html>

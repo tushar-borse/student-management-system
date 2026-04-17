@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Team Carousel</title>
+
+    <!-- ✅ CSS FILE -->
+    <link rel="stylesheet" href="{% static 'core/css/test.css' %}">
+</head>
+
+<body>
+
+<h1 class="about-title">OUR TEAM</h1>
+
+<div class="carousel-container">
+    <button class="nav-arrow left">‹</button>
+
+    <div class="carousel-track">
+        <div class="card"><img src="{% static 'core/images/profile.jpg' %}" /></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5" /></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2" /></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330" /></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1655249481446-25d575f1c054" /></div>
+        <div class="card"><img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7" /></div>
+    </div>
+
+    <button class="nav-arrow right">›</button>
+</div>
+
+<div class="member-info">
+    <h2 class="member-name">David Kim</h2>
+    <p class="member-role">Founder</p>
+</div>
+
+<!-- ✅ JS FILE -->
+<script src="{% static 'core/js/test.js' %}"></script>
+
+</body>
+</html>
+
+
+
+
+
